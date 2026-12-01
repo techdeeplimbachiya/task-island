@@ -21,6 +21,14 @@ const SPOOL = path.join(os.tmpdir(), 'claude-island', 'spool');
 let win;
 const pendingAsks = new Map(); // id -> held HTTP response
 
+const liveTasks = new Map(); // task id -> pid, to clear tasks whose terminal was closed
+setInterval(() => {
+  for (const [id, pid] of liveTasks) {
+    try { process.kill(pid, 0); }                       // signal 0 = "does it exist?"
+    catch { liveTasks.delete(id); send('task', { phase: 'gone', id }); }
+  }
+}, 3000);
+
 function loadConfig() {
   const defaults = { port: 47823, showAfterMs: 3000, toastMs: 6000, bannerMs: 5000, ignoreCommands: [],
     terminals: ['windowsterminal', 'powershell', 'pwsh', 'conhost', 'cmd.exe'],
@@ -59,7 +67,10 @@ function startServer() {
       try { msg = JSON.parse(body); } catch { res.statusCode = 400; return res.end(); }
       switch (req.url) {
         case '/event': send('claude', msg); return res.end('ok');
-        case '/task':  send('task', msg);   return res.end('ok');
+        case '/task':
+          if (msg.phase === 'start' && msg.pid) liveTasks.set(msg.id, msg.pid);
+          if (msg.phase === 'end') liveTasks.delete(msg.id);
+          send('task', msg); return res.end('ok');
         case '/ask': {
           const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
           pendingAsks.set(id, res);
