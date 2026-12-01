@@ -223,6 +223,8 @@ function onTask(m) {           // PowerShell profile, CMD/Clink, isl wrapper
     const t = S.tasks.get(m.id); if (t) t.step = m.line;
   } else if (m.phase === 'end') {
     endTask(m.id, !!m.ok, m.exitCode);
+  } else if (m.phase === 'gone') {
+    S.tasks.delete(m.id);                                // terminal closed: drop quietly, no banner
   }
   render();
 }
