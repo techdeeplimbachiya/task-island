@@ -215,8 +215,8 @@ function endTask(id, ok, exitCode) {
 
 function onTask(m) {           // PowerShell profile, CMD/Clink, isl wrapper
   if (m.phase === 'start') {
-    const first = String(m.command || '').trim().split(/\s+/)[0].toLowerCase().replace(/\.(exe|cmd|bat)$/, '');
-    if (S.cfg.ignoreCommands.includes(first)) return;
+    const first = String(m.command || '').trim().split(/\s+/)[0].split(/[\\/]/).pop().toLowerCase().replace(/\.(exe|cmd|bat)$/, '');
+    if (m.source !== 'isl' && S.cfg.ignoreCommands.includes(first)) return; // isl = explicit "track this"
     S.tasks.set(m.id, { id: m.id, source: m.source, title: m.command, sub: baseName(m.cwd), step: '',
                         steps: [], startedAt: Date.now(), status: 'running' });
   } else if (m.phase === 'output') {
