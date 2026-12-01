@@ -1,4 +1,5 @@
 # Task Island
+<img width="900" height="478" alt="Task-Island_prompt" src="https://github.com/user-attachments/assets/3b7ee36d-2479-4a2b-9789-8e15ad396be0" />
 
 A Dynamic-Island style bar at the top of your **Windows** screen for everything running in the background.
 
