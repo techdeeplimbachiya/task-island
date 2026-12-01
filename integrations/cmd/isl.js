@@ -54,7 +54,9 @@ if (watch) {
   };
 
   async function checkPrompt() {
-    const partial = clean(tail).split(/\r?\n/).pop().trim(); // last line without a newline yet
+    const lines = clean(tail).split(/\r?\n|\r/);
+    let partial = lines.pop().trim();                                          // text after the last newline
+    if (!partial) partial = (lines.filter(l => l.trim()).pop() || '').trim(); // or the last full line
     if (!partial || !PROMPT_RE.test(partial)) return;
     const long = /yes\/no/i.test(partial);
     const out = await post('/ask', { source: 'isl', title: 'Answer needed', project: command, detail: partial },
